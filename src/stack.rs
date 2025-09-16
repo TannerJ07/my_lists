@@ -122,9 +122,7 @@ impl<T> Drop for Stack<T> {
 impl<T> FromIterator<T> for Stack<T> {
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
         let mut stack = Stack::new();
-        for elem in iter {
-            stack.push(elem);
-        }
+        iter.into_iter().for_each(|elem|stack.push(elem));
         stack
     }
 }
@@ -216,6 +214,7 @@ mod tests {
         stack.push(1);
         stack.push(2);
         stack.push(3);
-        assert_eq!(stack, vec![1, 2, 3].into_iter().collect())
+        assert_eq!(stack, [1, 2, 3].into_iter().collect());
+        assert_ne!(stack, [1, 3, 3].into_iter().collect());
     }
 }

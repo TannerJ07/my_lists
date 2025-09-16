@@ -1,4 +1,4 @@
-use std::ptr;
+use std::{fmt::Debug, ptr};
 
 pub struct Queue<T> {
     head: Link<T>,
@@ -141,6 +141,26 @@ impl<T> Drop for Queue<T> {
     }
 }
 
+impl<T> FromIterator<T> for Queue<T> {
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        let mut stack = Queue::new();
+        iter.into_iter().for_each(|elem|stack.push(elem));
+        stack
+    }
+}
+
+impl<T: PartialEq> PartialEq for Queue<T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.iter().zip(other).all(|(a,b)|a == b)
+    }
+}
+
+impl<T: Debug> Debug for Queue<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_list().entries(self).finish()
+    }
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -179,6 +199,14 @@ mod test {
         let mut iter = queue.into_iter();
         assert_eq!(iter.next(),Some(20));
         assert_eq!(iter.next(),None);
-        
+    }
+    #[test]
+    fn from_iter() {
+        let mut queue = Queue::new();
+        queue.push(1);
+        queue.push(2);
+        queue.push(3);
+        assert_eq!(queue, [1,2,3].into_iter().collect());
+        assert_eq!(format!("{queue:?}"),"[1, 2, 3]");
     }
 }
