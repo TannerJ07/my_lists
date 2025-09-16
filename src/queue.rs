@@ -12,6 +12,15 @@ struct Node<T> {
     next: Link<T>,
 }
 
+pub struct IntoIter<T>(Queue<T>);
+
+pub struct Iter<'a, T> {
+    next: Option<&'a Node<T>>
+}
+
+pub struct IterMut<'a, T> {
+    next: Option<&'a mut Node<T>>
+}
 
 
 impl<T> Queue<T> {
@@ -67,6 +76,58 @@ impl<T> Queue<T> {
             unsafe { Some(&mut (*self.head).elem) }
         }
     }
+    pub fn iter_mut(&mut self) -> IterMut<'_, T> {
+        IterMut { next: unsafe{self.head.as_mut() }}
+    }
+    pub fn iter(&self) -> Iter<'_, T> {
+        Iter{ next: unsafe{self.head.as_ref() }}
+    }
+}
+
+impl<T> Iterator for IntoIter<T> {
+    type Item = T;
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.pop()
+    }
+}
+impl<T> IntoIterator for Queue<T> {
+    type Item = T;
+    type IntoIter = IntoIter<T>;
+    fn into_iter(self) -> Self::IntoIter {
+        IntoIter(self)
+    }
+}
+impl<'a, T> Iterator for Iter<'a, T> {
+    type Item = &'a T;
+    fn next(&mut self) -> Option<Self::Item> {
+        self.next.map(|node| {
+            self.next=unsafe{node.next.as_ref()};
+            &node.elem
+        })
+    }
+}
+impl<'a, T> IntoIterator for &'a Queue<T> {
+    type Item = &'a T;
+    type IntoIter = Iter<'a, T>;
+    fn into_iter(self) -> Self::IntoIter {
+        Iter{next: unsafe{self.head.as_ref()}}
+    }
+}
+impl<'a, T> Iterator for IterMut<'a, T> {
+    type Item = &'a mut T;
+    fn next(&mut self) -> Option<Self::Item> {
+        self.next.take().map(|node| {
+            self.next=unsafe{node.next.as_mut()};
+            &mut node.elem
+        })
+    }
+}
+impl<'a, T> IntoIterator for &'a mut Queue<T> {
+    type Item = &'a mut T;
+    type IntoIter = IterMut<'a, T>;
+    fn into_iter(self) -> Self::IntoIter {
+        IterMut{next: unsafe{self.head.as_mut()}}
+    }
 }
 
 impl<T> Drop for Queue<T> {
@@ -102,5 +163,22 @@ mod test {
         assert_eq!(queue.peek(),Some(&1));
         *queue.peek_mut().unwrap() = 2;
         assert_eq!(queue.peek(),Some(&2));
+    }
+    #[test]
+    fn iters() {
+        let mut queue = Queue::new();
+        queue.push(1);
+        queue.push(2);
+        for n in queue.iter_mut(){
+            *n *= 10;
+        }
+        assert_eq!(queue.pop(),Some(10));
+        let mut iter = queue.iter();
+        assert_eq!(iter.next(),Some(&20));
+        assert_eq!(iter.next(),None);
+        let mut iter = queue.into_iter();
+        assert_eq!(iter.next(),Some(20));
+        assert_eq!(iter.next(),None);
+        
     }
 }
