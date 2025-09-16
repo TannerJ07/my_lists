@@ -12,6 +12,8 @@ struct Node<T> {
     next: Link<T>,
 }
 
+
+
 impl<T> Queue<T> {
     pub fn new() -> Self {
         Queue {

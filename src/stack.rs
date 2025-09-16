@@ -1,4 +1,5 @@
-#[derive(Debug)]
+use std::fmt::Debug;
+
 pub struct Stack<T> {
     head: Link<T>,
 }
@@ -136,6 +137,12 @@ impl<T: PartialEq> PartialEq for Stack<T> {
 
 impl<T: Eq> Eq for Stack<T> {}
 
+impl<T: Debug> Debug for Stack<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_list().entries(self).finish()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,6 +154,7 @@ mod tests {
         stack.push(2);
         assert_eq!(stack.pop(), Some(2));
         stack.push(3);
+        assert_eq!(format!("{stack:?}"),"[3, 1]");
         assert_eq!(stack.pop(), Some(3));
         assert_eq!(stack.pop(), Some(1));
         assert_eq!(stack.pop(), None);
