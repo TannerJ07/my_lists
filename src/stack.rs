@@ -141,6 +141,12 @@ impl<T: Debug> Debug for Stack<T> {
     }
 }
 
+impl<T: Default> Default for Stack<T>  {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
