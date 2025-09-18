@@ -25,6 +25,9 @@ impl<T> Stack<T> {
     pub fn new() -> Self {
         Stack { head: None }
     }
+    pub fn is_empty(&self) -> bool {
+        self.head.is_none()
+    }
     pub fn push(&mut self, elem: T) {
         self.head = Some(Box::new(Node {
             elem,
@@ -52,6 +55,13 @@ impl<T> Stack<T> {
     }
     pub fn peek_mut(&mut self) -> Option<&mut T> {
         self.head.as_mut().map(|node| &mut node.elem)
+    }
+    pub fn append(&mut self, other: &mut Stack<T>) {
+        let mut head = &mut self.head;
+        while let Some(node) = head {
+            head = &mut node.next
+        }
+        *head = other.head.take()
     }
 }
 
@@ -119,10 +129,16 @@ impl<T> Drop for Stack<T> {
     }
 }
 
+impl<T> Extend<T> for Stack<T> {
+    fn extend<I: IntoIterator<Item = T>>(&mut self, iter: I) {
+        iter.into_iter().for_each(|elem|self.push(elem));
+    }
+}
+
 impl<T> FromIterator<T> for Stack<T> {
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
         let mut stack = Stack::new();
-        iter.into_iter().for_each(|elem|stack.push(elem));
+        stack.extend(iter);
         stack
     }
 }
@@ -222,5 +238,13 @@ mod tests {
         stack.push(3);
         assert_eq!(stack, [1, 2, 3].into_iter().collect());
         assert_ne!(stack, [1, 3, 3].into_iter().collect());
+    }
+    #[test]
+    fn append() {
+        let mut stack1 = [1,2,3].into_iter().collect::<Stack<_>>();
+        let mut stack2 = [4,5,6].into_iter().collect::<Stack<_>>();
+        stack1.append(&mut stack2);
+        assert_eq!(stack1,[4,5,6,1,2,3].into_iter().collect());
+        assert_eq!(stack2,[].into_iter().collect());
     }
 }
