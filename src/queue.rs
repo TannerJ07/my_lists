@@ -144,20 +144,40 @@ impl<T> Drop for Queue<T> {
 impl<T> FromIterator<T> for Queue<T> {
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
         let mut stack = Queue::new();
-        iter.into_iter().for_each(|elem|stack.push(elem));
+        stack.extend(iter);
         stack
     }
 }
 
 impl<T: PartialEq> PartialEq for Queue<T> {
     fn eq(&self, other: &Self) -> bool {
-        self.iter().zip(other).all(|(a,b)|a == b)
+        self.iter().eq(other.iter())
     }
 }
+
+impl<T: Eq> Eq for Queue<T> {}
 
 impl<T: Debug> Debug for Queue<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_list().entries(self).finish()
+    }
+}
+
+impl<T: Clone> Clone for Queue<T> {
+    fn clone(&self) -> Self {
+        Queue::from_iter(self.iter().cloned())
+    }
+}
+
+impl<T> Extend<T> for Queue<T> {
+    fn extend<I: IntoIterator<Item = T>>(&mut self, iter: I) {
+        iter.into_iter().for_each(|elem|self.push(elem));
+    }
+}
+
+impl<T> Default for Queue<T> {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -208,5 +228,15 @@ mod test {
         queue.push(3);
         assert_eq!(queue, [1,2,3].into_iter().collect());
         assert_eq!(format!("{queue:?}"),"[1, 2, 3]");
+    }
+    #[test]
+    fn eq() {
+        let mut a: Queue<_> = [1,2,3].into_iter().collect();
+        let mut b: Queue<_> = [1,2].into_iter().collect();
+        assert_ne!(a,b);
+        b.push(3);
+        assert_eq!(a,b);
+        a.pop();
+        assert_ne!(a,b);
     }
 }
