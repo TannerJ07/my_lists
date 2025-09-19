@@ -30,6 +30,9 @@ impl<T> Queue<T> {
             tail: ptr::null_mut(),
         }
     }
+    pub fn is_empty(&self) -> bool {
+        self.head.is_null()
+    }
     pub fn push(&mut self, elem: T) {
         //make a tail
         //if head is none make it tail
@@ -81,6 +84,11 @@ impl<T> Queue<T> {
     }
     pub fn iter(&self) -> Iter<'_, T> {
         Iter{ next: unsafe{self.head.as_ref() }}
+    }
+    pub fn append(&mut self, other: &mut Queue<T>) {
+        unsafe{(*self.tail).next = other.head}
+        other.head = ptr::null_mut();
+        other.tail = ptr::null_mut();
     }
 }
 
@@ -238,5 +246,13 @@ mod test {
         assert_eq!(a,b);
         a.pop();
         assert_ne!(a,b);
+    }
+    #[test]
+    fn append() {
+        let mut a: Queue<_> = [1,2,3].into_iter().collect();
+        let mut b: Queue<_> = [4,5,6].into_iter().collect();
+        a.append(&mut b);
+        assert_eq!(a,[1,2,3,4,5,6].into_iter().collect());
+        assert!(b.is_empty());
     }
 }

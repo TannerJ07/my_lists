@@ -245,6 +245,6 @@ mod tests {
         let mut stack2 = [4,5,6].into_iter().collect::<Stack<_>>();
         stack1.append(&mut stack2);
         assert_eq!(stack1,[4,5,6,1,2,3].into_iter().collect());
-        assert_eq!(stack2,[].into_iter().collect());
+        assert!(stack2.is_empty());
     }
 }
